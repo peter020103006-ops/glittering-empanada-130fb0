@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice To Text Export</title>
+
+<style>
+body{
+  background:#0f172a;
+  color:#e2e8f0;
+  font-family:Arial, sans-serif;
+  text-align:center;
+  padding:20px;
+}
+h1{
+  color:#38bdf8;
+}
+.container{
+  max-width:500px;
+  margin:auto;
+}
+textarea{
+  width:100%;
+  height:200px;
+  padding:15px;
+  font-size:16px;
+  border-radius:10px;
+  border:2px solid #38bdf8;
+  background:#1e293b;
+  color:white;
+  resize:none;
+}
+button{
+  margin-top:15px;
+  padding:12px 20px;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+}
+.mic{
+  background:#22c55e;
+  color:black;
+}
+.stop{
+  background:#ef4444;
+  color:white;
+}
+.copy{
+  background:#f59e0b;
+  color:black;
+}
+.save{
+  background:#3b82f6;
+  color:white;
+}
+.status{
+  margin-top:10px;
+  font-size:14px;
+  color:#94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🎤 Nói để Xuất Text</h1>
+
+<textarea id="output" placeholder="Nội dung sẽ hiện ở đây..."></textarea>
+
+<br>
+<button class="mic" onclick="startSpeech()">🎤 Bắt đầu nói</button>
+<button class="stop" onclick="stopSpeech()">⛔ Dừng</button>
+<br>
+<button class="copy" onclick="copyText()">📋 Copy</button>
+<button class="save" onclick="saveText()">💾 Lưu .txt</button>
+
+<div class="status" id="status">Sẵn sàng...</div>
+</div>
+
+<script>
+let recognition;
+let isListening = false;
+
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'vi-VN';
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onresult = function(event) {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript + ' ';
+    }
+    document.getElementById('output').value += transcript;
+  };
+
+  recognition.onstart = function(){
+    document.getElementById('status').innerText = "🎤 Đang nghe...";
+  };
+
+  recognition.onend = function(){
+    if(isListening){
+      recognition.start();
+    } else {
+      document.getElementById('status').innerText = "Đã dừng.";
+    }
+  };
+
+} else {
+  alert("Trình duyệt không hỗ trợ nhận diện giọng nói.");
+}
+
+function startSpeech(){
+  if(recognition){
+    isListening = true;
+    recognition.start();
+  }
+}
+
+function stopSpeech(){
+  if(recognition){
+    isListening = false;
+    recognition.stop();
+  }
+}
+
+function copyText(){
+  const text = document.getElementById('output');
+  text.select();
+  document.execCommand("copy");
+  alert("Đã copy!");
+}
+
+function saveText(){
+  const text = document.getElementById('output').value;
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "voice-text.txt";
+  link.click();
+}
+</script>
+
+</body>
+</html>
